@@ -52,7 +52,53 @@ data class LaserProject(
     val laserSpecs: LaserWorkspaceSpecs = LaserWorkspaceSpecs(width = 170f,height=200f,name="CV01",xPrecision=0.1f,yPrecision=0.1f),
     val renderSettings: RenderSettings = RenderSettings( speed = 0.5f, power = 0.5f)
 ) {
-    fun tat() {
-        TODO("Not yet implemented")
+    fun redimensionTargetImage(newWidth: Float, newHeight: Float): LaserProject {
+        val target = target ?: return this
+        val originalImage = target.originalImage
+        val workspaceArea = target.workspaceArea
+
+        val scaleX = newWidth / workspaceArea.width
+        val scaleY = newHeight / workspaceArea.height
+
+        val newWorkspaceArea = WorkspaceArea(
+            width = newWidth,
+            height = newHeight,
+            x = workspaceArea.x * scaleX,
+            y = workspaceArea.y * scaleY
+        )
+
+        return copy(target = TargetImage(originalImage, newWorkspaceArea))
     }
+
+    fun reloacteTargetImage(newX: Float, newY: Float): LaserProject {
+        val target = target ?: return this
+        val originalImage = target.originalImage
+        val workspaceArea = target.workspaceArea
+
+        val newWorkspaceArea = WorkspaceArea(
+            width = workspaceArea.width,
+            height = workspaceArea.height,
+            x = newX,
+            y = newY
+        )
+
+        return copy(target = TargetImage(originalImage, newWorkspaceArea))
+    }
+
+    fun updateImageUri(newUri: String): LaserProject {
+        val target = target ?: return this
+        val originalImage = target.originalImage
+        val workspaceArea = target.workspaceArea
+
+        val newOriginalImage = OriginalImageInfo(
+            physical_width = originalImage.physical_width,
+            physical_height = originalImage.physical_height,
+            pixelsW = originalImage.pixelsW,
+            pixelsH = originalImage.pixelsH,
+            uri = newUri
+        )
+
+        return copy(target = TargetImage(newOriginalImage, workspaceArea))
+    }
+
 }
