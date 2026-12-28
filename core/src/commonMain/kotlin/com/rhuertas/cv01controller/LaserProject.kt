@@ -49,7 +49,12 @@ data class LaserWorkspaceSpecs(
 @Serializable
 data class LaserProject(
     val target: TargetImage? = null,
-    val laserSpecs: LaserWorkspaceSpecs = LaserWorkspaceSpecs(width = 170f,height=200f,name="CV01",xPrecision=0.1f,yPrecision=0.1f),
+    val workspace: LaserWorkspaceSpecs = LaserWorkspaceSpecs(
+        width = 200f,height=200f,
+        name="CV01",
+        xPrecision=0.1f,
+        yPrecision=0.1f
+    ),
     val renderSettings: RenderSettings = RenderSettings( speed = 0.5f, power = 0.5f)
 ) {
     fun redimensionTargetImage(newWidth: Float, newHeight: Float): LaserProject {
@@ -70,7 +75,7 @@ data class LaserProject(
         return copy(target = TargetImage(originalImage, newWorkspaceArea))
     }
 
-    fun reloacteTargetImage(newX: Float, newY: Float): LaserProject {
+    fun relocateTargetImage(newX: Float, newY: Float): LaserProject {
         val target = target ?: return this
         val originalImage = target.originalImage
         val workspaceArea = target.workspaceArea
@@ -99,6 +104,16 @@ data class LaserProject(
         )
 
         return copy(target = TargetImage(newOriginalImage, workspaceArea))
+    }
+
+    fun setTargetImage(info: OriginalImageInfo): LaserProject {
+        val newWorkspaceArea = WorkspaceArea(
+            width = info.physical_width,
+            height = info.physical_height,
+            x = (workspace.width - info.physical_width) / 2f,
+            y = (workspace.height - info.physical_height) / 2f
+        )
+        return copy(target = TargetImage(originalImage = info, workspaceArea = newWorkspaceArea))
     }
 
 }
