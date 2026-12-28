@@ -3,6 +3,7 @@ package com.rhuertas.cv01controller
 import androidx.compose.ui.geometry.Offset
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 
 class SharedCommonTest {
 
@@ -28,7 +29,24 @@ class SharedCommonTest {
         )
 
         assertEquals(10f, delta.x)
-        assertEquals(5f, delta.y)
+        assertEquals(-5f, delta.y)
+    }
+
+    @Test
+    fun redimensionTargetImageKeepsBottomLeftAnchor() {
+        val initialProject = LaserProject(
+            target = TargetImage(
+                originalImage = OriginalImageInfo(100f, 100f, 10f, 10f, "img.png"),
+                workspaceArea = WorkspaceArea(width = 50f, height = 50f, x = 10f, y = 20f)
+            )
+        )
+        val resized = initialProject.redimensionTargetImage(80f, 90f)
+        val area = resized.target?.workspaceArea
+        assertNotNull(area)
+        assertEquals(80f, area.width)
+        assertEquals(90f, area.height)
+        assertEquals(10f, area.x)
+        assertEquals(20f, area.y)
     }
 
     @Test

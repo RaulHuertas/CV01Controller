@@ -62,14 +62,11 @@ data class LaserProject(
         val originalImage = target.originalImage
         val workspaceArea = target.workspaceArea
 
-        val scaleX = newWidth / workspaceArea.width
-        val scaleY = newHeight / workspaceArea.height
-
         val newWorkspaceArea = WorkspaceArea(
             width = newWidth,
             height = newHeight,
-            x = workspaceArea.x * scaleX,
-            y = workspaceArea.y * scaleY
+            x = workspaceArea.x,
+            y = workspaceArea.y
         )
 
         return copy(target = TargetImage(originalImage, newWorkspaceArea))

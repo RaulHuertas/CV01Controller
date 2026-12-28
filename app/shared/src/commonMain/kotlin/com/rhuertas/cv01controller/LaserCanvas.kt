@@ -100,6 +100,7 @@ fun LaserCanvas(
                     TargetImageView(
                         target = target,
                         scale = scale,
+                        workspaceHeight = project.workspace.height,
                         relocateTargetImage = relocateTargetImage
                     )
                 }

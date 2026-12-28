@@ -18,13 +18,15 @@ import androidx.compose.ui.unit.IntOffset
 fun TargetImageView(
     target: TargetImage,
     scale: Float,
+    workspaceHeight: Float,
     relocateTargetImage: (Float, Float) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val imgW = target.workspaceArea.width * scale
     val imgH = target.workspaceArea.height * scale
     val imgX = target.workspaceArea.x * scale
-    val imgY = target.workspaceArea.y * scale
+    val workspacePixelHeight = workspaceHeight * scale
+    val imgY = workspacePixelHeight - (target.workspaceArea.y * scale) - imgH
 
     val currentTarget by rememberUpdatedState(target)
     val currentRelocate by rememberUpdatedState(relocateTargetImage)
@@ -50,7 +52,7 @@ fun TargetImageView(
                 ) { change, dragAmount ->
                     change.consume()
                     val deltaXmm = dragAmount.x / currentScale
-                    val deltaYmm = dragAmount.y / currentScale
+                    val deltaYmm = -dragAmount.y / currentScale
                     accumulatedX += deltaXmm
                     accumulatedY += deltaYmm
                     currentRelocate(accumulatedX, accumulatedY)

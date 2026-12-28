@@ -17,7 +17,7 @@ internal fun workspaceDragDelta(
     y = if (canvasHeight == 0f) {
         0f
     } else {
-        dragYPixels * laserSpecs.height / canvasHeight
+        -dragYPixels * laserSpecs.height / canvasHeight
     },
 )
 
