@@ -3,18 +3,26 @@ package com.rhuertas.cv01controller
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,6 +41,7 @@ fun LaserCanvas(
     updateProject: (LaserProject) -> Unit,
     setTargetImage: (OriginalImageInfo) -> Unit,
     relocateTargetImage: (Float, Float) -> Unit,
+    redimensionTargetImage: (Float, Float) -> Unit,
     imagePicker: ImagePicker,
     modifier: Modifier = Modifier,
 ) {
@@ -92,7 +101,7 @@ fun LaserCanvas(
             }
         }
 
-        // Lower 30% area containing the "Select Image" button
+        // Lower 30% area containing the "Select Image" button and manual position/size controls
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -100,18 +109,98 @@ fun LaserCanvas(
                 .padding(16.dp),
             contentAlignment = Alignment.Center
         ) {
-            Button(
-                onClick = {
-                    imagePicker.pickImage { info ->
-                        if (info != null) {
-                            setTargetImage(info)
+            val scrollState = rememberScrollState()
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(scrollState),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Button(
+                    onClick = {
+                        imagePicker.pickImage { info ->
+                            if (info != null) {
+                                setTargetImage(info)
+                            }
                         }
                     }
+                ) {
+                    Text("Select Image")
                 }
-            ) {
-                Text("Select Image")
+
+                project.target?.let { target ->
+                    val area = target.workspaceArea
+
+                    var xText by remember(area.x) { mutableStateOf(area.x.toString()) }
+                    var yText by remember(area.y) { mutableStateOf(area.y.toString()) }
+                    var wText by remember(area.width) { mutableStateOf(area.width.toString()) }
+                    var hText by remember(area.height) { mutableStateOf(area.height.toString()) }
+
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        OutlinedTextField(
+                            value = xText,
+                            onValueChange = { newVal ->
+                                xText = newVal
+                                newVal.toFloatOrNull()?.let { x ->
+                                    relocateTargetImage(x, area.y)
+                                }
+                            },
+                            label = { Text("X (mm)") },
+                            modifier = Modifier.weight(1f),
+                            singleLine = true
+                        )
+                        OutlinedTextField(
+                            value = yText,
+                            onValueChange = { newVal ->
+                                yText = newVal
+                                newVal.toFloatOrNull()?.let { y ->
+                                    relocateTargetImage(area.x, y)
+                                }
+                            },
+                            label = { Text("Y (mm)") },
+                            modifier = Modifier.weight(1f),
+                            singleLine = true
+                        )
+                    }
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        OutlinedTextField(
+                            value = wText,
+                            onValueChange = { newVal ->
+                                wText = newVal
+                                newVal.toFloatOrNull()?.let { w ->
+                                    if (w > 0f) {
+                                        redimensionTargetImage(w, area.height)
+                                    }
+                                }
+                            },
+                            label = { Text("Width (mm)") },
+                            modifier = Modifier.weight(1f),
+                            singleLine = true
+                        )
+                        OutlinedTextField(
+                            value = hText,
+                            onValueChange = { newVal ->
+                                hText = newVal
+                                newVal.toFloatOrNull()?.let { h ->
+                                    if (h > 0f) {
+                                        redimensionTargetImage(area.width, h)
+                                    }
+                                }
+                            },
+                            label = { Text("Height (mm)") },
+                            modifier = Modifier.weight(1f),
+                            singleLine = true
+                        )
+                    }
+                }
             }
         }
     }
 }
-

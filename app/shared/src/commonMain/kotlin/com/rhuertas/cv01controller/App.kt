@@ -23,6 +23,7 @@ fun App() {
             updateProject = viewModel::updateProject,
             setTargetImage = viewModel::setTargetImage,
             relocateTargetImage = viewModel::reloacteTargetImage,
+            redimensionTargetImage = viewModel::redimensionTargetImage,
             imagePicker = imagePicker,
             modifier = Modifier.fillMaxSize(),
         )
