@@ -50,7 +50,7 @@ data class LaserWorkspaceSpecs(
 data class LaserProject(
     val target: TargetImage? = null,
     val workspace: LaserWorkspaceSpecs = LaserWorkspaceSpecs(
-        width = 200f,height=200f,
+        width = 170f,height=200f,
         name="CV01",
         xPrecision=0.1f,
         yPrecision=0.1f
