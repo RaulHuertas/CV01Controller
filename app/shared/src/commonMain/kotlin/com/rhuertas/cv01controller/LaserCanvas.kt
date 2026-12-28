@@ -13,9 +13,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.safeContentPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -46,14 +51,15 @@ fun LaserCanvas(
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier.
+                    safeContentPadding(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         // Upper 70% canvas / workspace area
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(0.7f)
+                //.weight(0.7f)
                 .background(Color(0xFFF0F0F0)),
             contentAlignment = Alignment.Center
         ) {
@@ -105,8 +111,8 @@ fun LaserCanvas(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(0.3f)
-                .padding(16.dp),
+                .fillMaxHeight(1.0f)
+                .padding(1.dp),
             contentAlignment = Alignment.Center
         ) {
             val scrollState = rememberScrollState()
@@ -136,6 +142,7 @@ fun LaserCanvas(
                     var yText by remember(area.y) { mutableStateOf(area.y.toString()) }
                     var wText by remember(area.width) { mutableStateOf(area.width.toString()) }
                     var hText by remember(area.height) { mutableStateOf(area.height.toString()) }
+                    var keepAspectRatio by remember { mutableStateOf(true) }
 
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -166,6 +173,20 @@ fun LaserCanvas(
                             singleLine = true
                         )
                     }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.Start,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Checkbox(
+                            checked = keepAspectRatio,
+                            onCheckedChange = { keepAspectRatio = it }
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("Keep Aspect Ratio")
+                    }
+
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -176,7 +197,14 @@ fun LaserCanvas(
                                 wText = newVal
                                 newVal.toFloatOrNull()?.let { w ->
                                     if (w > 0f) {
-                                        redimensionTargetImage(w, area.height)
+                                        if (keepAspectRatio && area.height > 0f) {
+                                            val aspectRatio = area.width / area.height
+                                            val newHeight = w / aspectRatio
+                                            hText = newHeight.toString()
+                                            redimensionTargetImage(w, newHeight)
+                                        } else {
+                                            redimensionTargetImage(w, area.height)
+                                        }
                                     }
                                 }
                             },
@@ -190,7 +218,14 @@ fun LaserCanvas(
                                 hText = newVal
                                 newVal.toFloatOrNull()?.let { h ->
                                     if (h > 0f) {
-                                        redimensionTargetImage(area.width, h)
+                                        if (keepAspectRatio && area.width > 0f) {
+                                            val aspectRatio = area.width / area.height
+                                            val newWidth = h * aspectRatio
+                                            wText = newWidth.toString()
+                                            redimensionTargetImage(newWidth, h)
+                                        } else {
+                                            redimensionTargetImage(area.width, h)
+                                        }
                                     }
                                 }
                             },
