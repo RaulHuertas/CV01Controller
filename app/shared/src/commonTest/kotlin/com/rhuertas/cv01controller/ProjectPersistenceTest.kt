@@ -26,7 +26,7 @@ class ProjectPersistenceTest {
                         y = 20f,
                     ),
                 ),
-                laserSpecs = LaserWorkspaceSpecs(
+                workspace = LaserWorkspaceSpecs(
                     width = 170f,
                     height = 200f,
                     name = "CV01",
