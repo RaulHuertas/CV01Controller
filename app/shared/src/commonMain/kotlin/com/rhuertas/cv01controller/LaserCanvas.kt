@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontVariation.width
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -63,7 +64,7 @@ fun LaserCanvas(
             val workspacePixelWidth = project.workspace.width * scale
             val workspacePixelHeight = project.workspace.height * scale
 
-
+            //image view
             Box(
                 modifier = Modifier
                     .size(
