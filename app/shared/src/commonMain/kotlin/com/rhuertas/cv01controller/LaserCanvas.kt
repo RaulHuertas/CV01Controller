@@ -50,6 +50,8 @@ fun LaserCanvas(
     imagePicker: ImagePicker,
     modifier: Modifier = Modifier,
 ) {
+    var isBlackAndWhite by remember { mutableStateOf(false) }
+
     Column(
         modifier = modifier.
                     safeContentPadding(),
@@ -101,6 +103,7 @@ fun LaserCanvas(
                         target = target,
                         scale = scale,
                         workspaceHeight = project.workspace.height,
+                        isBlackAndWhite = isBlackAndWhite,
                         relocateTargetImage = relocateTargetImage
                     )
                 }
@@ -124,8 +127,6 @@ fun LaserCanvas(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                var isBlackAndWhite by remember { mutableStateOf(false) }
-
                 Row(
                     modifier = Modifier.padding(horizontal = 8.dp),
                     horizontalArrangement = Arrangement.Start,

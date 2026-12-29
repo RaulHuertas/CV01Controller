@@ -15,4 +15,14 @@ expect fun LocalImage(
     uri: String,
     contentDescription: String?,
     modifier: Modifier = Modifier,
+    isBlackAndWhite: Boolean = false,
 )
+
+fun dataUrlToByteArray(dataUrl: String): ByteArray? {
+    val commaIndex = dataUrl.indexOf(',')
+    if (commaIndex == -1) return null
+    val base64Data = dataUrl.substring(commaIndex + 1)
+    return runCatching {
+        kotlin.io.encoding.Base64.Default.decode(base64Data)
+    }.getOrNull()
+}

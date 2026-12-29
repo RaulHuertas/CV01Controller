@@ -19,6 +19,7 @@ fun TargetImageView(
     target: TargetImage,
     scale: Float,
     workspaceHeight: Float,
+    isBlackAndWhite: Boolean = false,
     relocateTargetImage: (Float, Float) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -62,8 +63,8 @@ fun TargetImageView(
         LocalImage(
             uri = target.originalImage.uri,
             contentDescription = "Target Image",
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize(),
+            isBlackAndWhite = isBlackAndWhite
         )
     }
 }
-
