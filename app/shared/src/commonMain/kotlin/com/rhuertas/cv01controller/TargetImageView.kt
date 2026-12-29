@@ -19,9 +19,9 @@ fun TargetImageView(
     target: TargetImage,
     scale: Float,
     workspaceHeight: Float,
+    modifier: Modifier = Modifier,
     isBlackAndWhite: Boolean = false,
     relocateTargetImage: (Float, Float) -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     val imgW = target.workspaceArea.width * scale
     val imgH = target.workspaceArea.height * scale

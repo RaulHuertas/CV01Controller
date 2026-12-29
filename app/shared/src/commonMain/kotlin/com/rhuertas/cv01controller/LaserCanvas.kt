@@ -2,6 +2,7 @@ package com.rhuertas.cv01controller
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,14 +16,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.safeContentPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -53,8 +56,10 @@ fun LaserCanvas(
     var isBlackAndWhite by remember { mutableStateOf(false) }
 
     Column(
-        modifier = modifier.
-                    safeContentPadding(),
+        modifier = modifier
+                    .safeContentPadding()
+                    //.imePadding()
+        ,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         // Upper 70% canvas / workspace area
@@ -68,14 +73,10 @@ fun LaserCanvas(
             val workspaceAspectRatio = project.workspace.width / project.workspace.height;
 
             val containerWidth = constraints.maxWidth.toFloat()
-            //val containerHeight = constraints.maxHeight.toFloat()
             val containerHeight = containerWidth / workspaceAspectRatio
-            //val specWidth = project.workspace.width
-            //val specHeight = project.workspace.height
 
             val scaleX = containerWidth / project.workspace.width
             val scaleY = containerHeight / project.workspace.height
-            //val scale = minOf(scaleX, scaleY)
             val scale = scaleX;
             val workspacePixelWidth = project.workspace.width * scale
             val workspacePixelHeight = project.workspace.height * scale
@@ -89,6 +90,7 @@ fun LaserCanvas(
                     )
                     .background(Color.White)
             ) {
+
                 // Draw workspace border
                 Canvas(modifier = Modifier.fillMaxSize()) {
                     drawRect(
@@ -115,20 +117,20 @@ fun LaserCanvas(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .fillMaxHeight(1.0f)
-                .padding(1.dp),
+            ,
             contentAlignment = Alignment.Center
         ) {
             val scrollState = rememberScrollState()
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .verticalScroll(scrollState),
+                    .verticalScroll(scrollState)
+                ,
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 8.dp),
+                    modifier = Modifier.padding(horizontal = 4.dp),
                     horizontalArrangement = Arrangement.Start,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -137,7 +139,7 @@ fun LaserCanvas(
                         onCheckedChange = { isBlackAndWhite = it }
                     )
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Black & White Preview")
+                    Text("Preview")
                 }
 
                 Button(
@@ -155,40 +157,102 @@ fun LaserCanvas(
                 project.target?.let { target ->
                     val area = target.workspaceArea
 
-                    var xText by remember(area.x) { mutableStateOf(area.x.toString()) }
-                    var yText by remember(area.y) { mutableStateOf(area.y.toString()) }
-                    var wText by remember(area.width) { mutableStateOf(area.width.toString()) }
-                    var hText by remember(area.height) { mutableStateOf(area.height.toString()) }
+                    val xText = area.x.toString()
+                    val yText = area.y.toString()
+                    val wText = area.width.toString()
+                    val hText = area.height.toString()
                     var keepAspectRatio by remember { mutableStateOf(true) }
+                    var activeDialogField by remember { mutableStateOf<TargetField?>(null) }
+
+                    activeDialogField?.let { field ->
+                        val initialVal = when (field) {
+                            TargetField.X -> xText
+                            TargetField.Y -> yText
+                            TargetField.Width -> wText
+                            TargetField.Height -> hText
+                        }
+                        NumberInputDialog(
+                            field = field,
+                            initialValue = initialVal,
+                            onDismiss = { activeDialogField = null },
+                            onConfirm = { newVal ->
+                                newVal.toFloatOrNull()?.let { value ->
+                                    if (value >= 0f) {
+                                        when (field) {
+                                            TargetField.X -> relocateTargetImage(value, area.y)
+                                            TargetField.Y -> relocateTargetImage(area.x, value)
+                                            TargetField.Width -> {
+                                                if (value > 0f) {
+                                                    if (keepAspectRatio && area.height > 0f) {
+                                                        val aspectRatio = area.width / area.height
+                                                        val newHeight = value / aspectRatio
+                                                        redimensionTargetImage(value, newHeight)
+                                                    } else {
+                                                        redimensionTargetImage(value, area.height)
+                                                    }
+                                                }
+                                            }
+                                            TargetField.Height -> {
+                                                if (value > 0f) {
+                                                    if (keepAspectRatio && area.width > 0f) {
+                                                        val aspectRatio = area.width / area.height
+                                                        val newWidth = value * aspectRatio
+                                                        redimensionTargetImage(newWidth, value)
+                                                    } else {
+                                                        redimensionTargetImage(area.width, value)
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                activeDialogField = null
+                            }
+                        )
+                    }
 
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        OutlinedTextField(
-                            value = xText,
-                            onValueChange = { newVal ->
-                                xText = newVal
-                                newVal.toFloatOrNull()?.let { x ->
-                                    relocateTargetImage(x, area.y)
-                                }
-                            },
-                            label = { Text("X (mm)") },
-                            modifier = Modifier.weight(1f),
-                            singleLine = true
-                        )
-                        OutlinedTextField(
-                            value = yText,
-                            onValueChange = { newVal ->
-                                yText = newVal
-                                newVal.toFloatOrNull()?.let { y ->
-                                    relocateTargetImage(area.x, y)
-                                }
-                            },
-                            label = { Text("Y (mm)") },
-                            modifier = Modifier.weight(1f),
-                            singleLine = true
-                        )
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clickable { activeDialogField = TargetField.X }
+                        ) {
+                            TextField(
+                                value = xText,
+                                onValueChange = {},
+                                readOnly = true,
+                                label = { Text("X (mm)") },
+                                modifier = Modifier.fillMaxWidth(),
+                                singleLine = true
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .matchParentSize()
+                                    .clickable { activeDialogField = TargetField.X }
+                            )
+                        }
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clickable { activeDialogField = TargetField.Y }
+                        ) {
+                            TextField(
+                                value = yText,
+                                onValueChange = {},
+                                readOnly = true,
+                                label = { Text("Y (mm)") },
+                                modifier = Modifier.fillMaxWidth(),
+                                singleLine = true
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .matchParentSize()
+                                    .clickable { activeDialogField = TargetField.Y }
+                            )
+                        }
                     }
 
                     Row(
@@ -208,51 +272,91 @@ fun LaserCanvas(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        OutlinedTextField(
-                            value = wText,
-                            onValueChange = { newVal ->
-                                wText = newVal
-                                newVal.toFloatOrNull()?.let { w ->
-                                    if (w > 0f) {
-                                        if (keepAspectRatio && area.height > 0f) {
-                                            val aspectRatio = area.width / area.height
-                                            val newHeight = w / aspectRatio
-                                            hText = newHeight.toString()
-                                            redimensionTargetImage(w, newHeight)
-                                        } else {
-                                            redimensionTargetImage(w, area.height)
-                                        }
-                                    }
-                                }
-                            },
-                            label = { Text("Width (mm)") },
-                            modifier = Modifier.weight(1f),
-                            singleLine = true
-                        )
-                        OutlinedTextField(
-                            value = hText,
-                            onValueChange = { newVal ->
-                                hText = newVal
-                                newVal.toFloatOrNull()?.let { h ->
-                                    if (h > 0f) {
-                                        if (keepAspectRatio && area.width > 0f) {
-                                            val aspectRatio = area.width / area.height
-                                            val newWidth = h * aspectRatio
-                                            wText = newWidth.toString()
-                                            redimensionTargetImage(newWidth, h)
-                                        } else {
-                                            redimensionTargetImage(area.width, h)
-                                        }
-                                    }
-                                }
-                            },
-                            label = { Text("Height (mm)") },
-                            modifier = Modifier.weight(1f),
-                            singleLine = true
-                        )
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clickable { activeDialogField = TargetField.Width }
+                        ) {
+                            TextField(
+                                value = wText,
+                                onValueChange = {},
+                                readOnly = true,
+                                label = { Text("Width (mm)") },
+                                modifier = Modifier.fillMaxWidth(),
+                                singleLine = true
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .matchParentSize()
+                                    .clickable { activeDialogField = TargetField.Width }
+                            )
+                        }
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clickable { activeDialogField = TargetField.Height }
+                        ) {
+                            TextField(
+                                value = hText,
+                                onValueChange = {},
+                                readOnly = true,
+                                label = { Text("Height (mm)") },
+                                modifier = Modifier.fillMaxWidth(),
+                                singleLine = true
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .matchParentSize()
+                                    .clickable { activeDialogField = TargetField.Height }
+                            )
+                        }
                     }
                 }
             }
         }
     }
+}
+
+enum class TargetField(val label: String) {
+    X("X (mm)"),
+    Y("Y (mm)"),
+    Width("Width (mm)"),
+    Height("Height (mm)")
+}
+
+@Composable
+private fun NumberInputDialog(
+    field: TargetField,
+    initialValue: String,
+    onDismiss: () -> Unit,
+    onConfirm: (String) -> Unit
+) {
+    var textValue by remember(initialValue) { mutableStateOf(initialValue) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(field.label) },
+        text = {
+            TextField(
+                value = textValue,
+                onValueChange = { textValue = it },
+                singleLine = true,
+                label = { Text(field.label) }
+            )
+        },
+        confirmButton = {
+            Button(
+                onClick = { onConfirm(textValue) }
+            ) {
+                Text("OK")
+            }
+        },
+        dismissButton = {
+            Button(
+                onClick = onDismiss
+            ) {
+                Text("Cancel")
+            }
+        }
+    )
 }
