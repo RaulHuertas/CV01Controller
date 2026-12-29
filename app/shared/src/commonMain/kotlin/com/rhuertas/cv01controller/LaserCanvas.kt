@@ -27,6 +27,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,6 +35,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -332,6 +335,7 @@ private fun NumberInputDialog(
     onConfirm: (String) -> Unit
 ) {
     var textValue by remember(initialValue) { mutableStateOf(initialValue) }
+    val focusRequester = remember { FocusRequester() }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -341,7 +345,8 @@ private fun NumberInputDialog(
                 value = textValue,
                 onValueChange = { textValue = it },
                 singleLine = true,
-                label = { Text(field.label) }
+                label = { Text(field.label) },
+                modifier = Modifier.focusRequester(focusRequester)
             )
         },
         confirmButton = {
@@ -359,4 +364,8 @@ private fun NumberInputDialog(
             }
         }
     )
+
+    LaunchedEffect(Unit) {
+        focusRequester.requestFocus()
+    }
 }
