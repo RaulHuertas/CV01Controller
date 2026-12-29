@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 
 interface ImagePicker {
-    fun pickImage(onImagePicked: (OriginalImageInfo?) -> Unit)
+    fun pickImage(grayscale: Boolean = false, onImagePicked: (OriginalImageInfo?) -> Unit)
 }
 
 @Composable

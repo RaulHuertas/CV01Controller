@@ -124,9 +124,24 @@ fun LaserCanvas(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                var isBlackAndWhite by remember { mutableStateOf(false) }
+
+                Row(
+                    modifier = Modifier.padding(horizontal = 8.dp),
+                    horizontalArrangement = Arrangement.Start,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Checkbox(
+                        checked = isBlackAndWhite,
+                        onCheckedChange = { isBlackAndWhite = it }
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text("Black & White Preview")
+                }
+
                 Button(
                     onClick = {
-                        imagePicker.pickImage { info ->
+                        imagePicker.pickImage(grayscale = isBlackAndWhite) { info ->
                             if (info != null) {
                                 setTargetImage(info)
                             }

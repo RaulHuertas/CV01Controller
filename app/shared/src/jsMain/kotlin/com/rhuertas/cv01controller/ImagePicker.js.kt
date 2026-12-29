@@ -3,6 +3,8 @@ package com.rhuertas.cv01controller
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import kotlinx.browser.document
+import org.w3c.dom.HTMLCanvasElement
+import org.w3c.dom.CanvasRenderingContext2D
 import org.w3c.dom.HTMLImageElement
 import org.w3c.dom.HTMLInputElement
 import org.w3c.files.File
@@ -13,7 +15,7 @@ private const val FallbackDpi = 72f
 @Composable
 actual fun rememberImagePicker(): ImagePicker = remember {
     object : ImagePicker {
-        override fun pickImage(onImagePicked: (OriginalImageInfo?) -> Unit) {
+        override fun pickImage(grayscale: Boolean, onImagePicked: (OriginalImageInfo?) -> Unit) {
             val input = document.createElement("input") as HTMLInputElement
             input.type = "file"
             input.accept = "image/*"
@@ -35,13 +37,25 @@ actual fun rememberImagePicker(): ImagePicker = remember {
                                 onImagePicked(null)
                                 return@addEventListener
                             }
+
+                            var finalUri = dataUrl
+                            if (grayscale) {
+                                val canvas = document.createElement("canvas") as HTMLCanvasElement
+                                canvas.width = width
+                                canvas.height = height
+                                val ctx = canvas.getContext("2d") as CanvasRenderingContext2D
+                                ctx.filter = "grayscale(100%)"
+                                ctx.drawImage(image, 0.0, 0.0)
+                                finalUri = canvas.toDataURL("image/png")
+                            }
+
                             onImagePicked(
                                 OriginalImageInfo(
                                     physical_width = width * 25.4f / FallbackDpi,
                                     physical_height = height * 25.4f / FallbackDpi,
                                     pixelsW = width.toFloat(),
                                     pixelsH = height.toFloat(),
-                                    uri = dataUrl,
+                                    uri = finalUri,
                                 ),
                             )
                         })

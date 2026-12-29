@@ -57,6 +57,10 @@ kotlin {
             implementation(libs.androidx.activity.compose)
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.compose.uiTooling)
+            implementation(libs.peekaboo.image.picker)
+        }
+        iosMain.dependencies {
+            implementation(libs.peekaboo.image.picker)
         }
         commonMain.dependencies {
             api(project(":core"))

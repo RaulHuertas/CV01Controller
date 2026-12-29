@@ -2,6 +2,7 @@ package com.rhuertas.cv01controller
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import java.awt.image.BufferedImage
 import java.io.File
 import javax.imageio.ImageIO
 import javax.swing.JFileChooser
@@ -11,7 +12,7 @@ private const val FallbackDpi = 72f
 @Composable
 actual fun rememberImagePicker(): ImagePicker = remember {
     object : ImagePicker {
-        override fun pickImage(onImagePicked: (OriginalImageInfo?) -> Unit) {
+        override fun pickImage(grayscale: Boolean, onImagePicked: (OriginalImageInfo?) -> Unit) {
             val chooser = JFileChooser()
             val result = chooser.showOpenDialog(null)
             if (result != JFileChooser.APPROVE_OPTION) {
@@ -20,7 +21,7 @@ actual fun rememberImagePicker(): ImagePicker = remember {
             }
 
             val file = chooser.selectedFile
-            val copiedFile = copyImageToAppStorage(file) ?: run {
+            var copiedFile = copyImageToAppStorage(file) ?: run {
                 onImagePicked(null)
                 return
             }
@@ -31,8 +32,20 @@ actual fun rememberImagePicker(): ImagePicker = remember {
                 return
             }
 
-            val width = image.width.toFloat()
-            val height = image.height.toFloat()
+            if (grayscale) {
+                val grayImage = BufferedImage(image.width, image.height, BufferedImage.TYPE_BYTE_GRAY)
+                val g = grayImage.createGraphics()
+                g.drawImage(image, 0, 0, null)
+                g.dispose()
+                val grayFile = File(copiedFile.parentFile, "gray-${copiedFile.name}")
+                ImageIO.write(grayImage, "png", grayFile)
+                copiedFile.delete()
+                copiedFile = grayFile
+            }
+
+            val finalImage = ImageIO.read(copiedFile) ?: image
+            val width = finalImage.width.toFloat()
+            val height = finalImage.height.toFloat()
             onImagePicked(
                 OriginalImageInfo(
                     physical_width = width * 25.4f / FallbackDpi,
