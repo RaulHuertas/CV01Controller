@@ -37,6 +37,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -334,7 +336,9 @@ private fun NumberInputDialog(
     onDismiss: () -> Unit,
     onConfirm: (String) -> Unit
 ) {
-    var textValue by remember(initialValue) { mutableStateOf(initialValue) }
+    var textValue by remember(initialValue) {
+        mutableStateOf(TextFieldValue(initialValue, selection = TextRange(initialValue.length)))
+    }
     val focusRequester = remember { FocusRequester() }
 
     AlertDialog(
@@ -351,7 +355,7 @@ private fun NumberInputDialog(
         },
         confirmButton = {
             Button(
-                onClick = { onConfirm(textValue) }
+                onClick = { onConfirm(textValue.text) }
             ) {
                 Text("OK")
             }
