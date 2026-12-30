@@ -15,14 +15,15 @@ import platform.Foundation.writeToURL
 
 @OptIn(ExperimentalForeignApi::class)
 @Composable
-actual fun rememberProjectExporter(): ProjectExporter = remember {
+actual fun rememberProjectExporter(project: LaserProject): ProjectExporter = remember(project) {
     object : ProjectExporter {
         override fun export() {
             val fileManager = NSFileManager.defaultManager
             val urls = fileManager.URLsForDirectory(NSDocumentDirectory, NSUserDomainMask)
             val documentsDirectory = urls.firstOrNull() as? NSURL ?: return
-            val targetFileURL = documentsDirectory.URLByAppendingPathComponent("a.gcode") ?: return
-            val data = "Testing!".encodeToByteArray()
+            val targetFileURL = documentsDirectory.URLByAppendingPathComponent("export.gcode") ?: return
+            val gcodeContent = generateGCode(project)
+            val data = gcodeContent.encodeToByteArray()
             val nsData = data.usePinned { pinned ->
                 NSData.create(bytes = pinned.addressOf(0), length = data.size.toULong())
             }

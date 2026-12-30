@@ -21,7 +21,7 @@ private fun Context.findActivity(): ComponentActivity? {
 }
 
 @Composable
-actual fun rememberProjectExporter(): ProjectExporter {
+actual fun rememberProjectExporter(project: LaserProject): ProjectExporter {
     val context = LocalContext.current
 
     val launcher = rememberLauncherForActivityResult(
@@ -29,21 +29,22 @@ actual fun rememberProjectExporter(): ProjectExporter {
     ) { uri: Uri? ->
         if (uri != null) {
             runCatching {
+                val gcodeContent = generateGCode(project)
                 context.contentResolver.openOutputStream(uri)?.use { outputStream ->
-                    outputStream.write("Testing!".toByteArray())
+                    outputStream.write(gcodeContent.toByteArray())
                 }
-                Toast.makeText(context, "Exported successfully to a.gcode", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Exported successfully", Toast.LENGTH_SHORT).show()
             }.onFailure { e ->
                 Toast.makeText(context, "Export failed: ${e.localizedMessage ?: e.javaClass.simpleName}", Toast.LENGTH_LONG).show()
             }
         }
     }
 
-    return remember(launcher) {
+    return remember(launcher, project) {
         object : ProjectExporter {
             override fun export() {
                 runCatching {
-                    launcher.launch("a.gcode")
+                    launcher.launch("export.gcode")
                 }.onFailure { e ->
                     Toast.makeText(context, "Export launch failed: ${e.localizedMessage ?: e.javaClass.simpleName}", Toast.LENGTH_LONG).show()
                 }

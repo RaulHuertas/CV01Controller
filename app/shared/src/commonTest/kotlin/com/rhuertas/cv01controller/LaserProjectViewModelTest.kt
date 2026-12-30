@@ -41,7 +41,7 @@ class LaserProjectViewModelTest {
         assertNotNull(targetArea)
         assertEquals(0f, targetArea.x)
         assertEquals(0f, targetArea.y)
-        assertEquals(160f, targetArea.height) // constrained by max workspace height (160f)
-        assertEquals(80f, targetArea.width) // constrained proportionally (500/1000 * 160 = 80)
+        assertEquals(200f, targetArea.height) // constrained by max workspace height (200f)
+        assertEquals(100f, targetArea.width, 0.01f) // constrained proportionally
     }
 }

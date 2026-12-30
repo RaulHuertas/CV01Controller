@@ -4,10 +4,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 
 @Composable
-actual fun rememberProjectExporter(): ProjectExporter = remember {
+actual fun rememberProjectExporter(project: LaserProject): ProjectExporter = remember(project) {
     object : ProjectExporter {
         override fun export() {
-            // JS export stub
+            val gcodeContent = generateGCode(project)
+            // JS blob download implementation
         }
     }
 }

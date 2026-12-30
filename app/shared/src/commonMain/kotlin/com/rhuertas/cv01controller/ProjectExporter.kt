@@ -7,4 +7,4 @@ interface ProjectExporter {
 }
 
 @Composable
-expect fun rememberProjectExporter(): ProjectExporter
+expect fun rememberProjectExporter(project: LaserProject): ProjectExporter
