@@ -11,22 +11,60 @@ import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import org.jetbrains.skia.Image
 
+private fun applyThresholdToSkiaImage(skiaImage: org.jetbrains.skia.Image, threshold: Float): ImageBitmap {
+    val bitmap = org.jetbrains.skia.Bitmap().apply {
+        allocPixels(skiaImage.imageInfo)
+        skiaImage.readPixels(this, 0, 0)
+    }
+    val info = bitmap.imageInfo.withColorType(org.jetbrains.skia.ColorType.RGBA_8888)
+    val pixels = bitmap.readPixels(info) ?: return skiaImage.toComposeImageBitmap()
+
+    val thresholdInt = (threshold * 255f).toInt().coerceIn(0, 255)
+    var i = 0
+    while (i < pixels.size) {
+        val red = pixels[i].toInt() and 0xff
+        val green = pixels[i + 1].toInt() and 0xff
+        val blue = pixels[i + 2].toInt() and 0xff
+        val luminance = (0.299 * red + 0.587 * green + 0.114 * blue).toInt()
+        val newVal = if (luminance > thresholdInt) 255.toByte() else 0.toByte()
+
+        pixels[i] = newVal
+        pixels[i + 1] = newVal
+        pixels[i + 2] = newVal
+        i += 4
+    }
+
+    val newBitmap = org.jetbrains.skia.Bitmap().apply {
+        allocPixels(info)
+        installPixels(info, pixels, info.minRowBytes)
+    }
+    return org.jetbrains.skia.Image.makeFromBitmap(newBitmap).toComposeImageBitmap()
+}
+
 @Composable
 actual fun LocalImage(
     uri: String,
     contentDescription: String?,
     modifier: Modifier,
     isBlackAndWhite: Boolean,
+    renderSettings: RenderSettings,
 ) {
-    val image = produceState<ImageBitmap?>(initialValue = null, uri) {
+    val image = produceState<ImageBitmap?>(initialValue = null, uri, isBlackAndWhite, renderSettings.type, renderSettings.threshold) {
         value = runCatching {
             val bytes = dataUrlToByteArray(uri)
-            bytes?.let { Image.makeFromEncoded(it).toComposeImageBitmap() }
+            bytes?.let { 
+                val skiaImage = Image.makeFromEncoded(it)
+                if (isBlackAndWhite && renderSettings.type == ExportType.THRESHOLD) {
+                    applyThresholdToSkiaImage(skiaImage, renderSettings.threshold)
+                } else {
+                    skiaImage.toComposeImageBitmap()
+                }
+            }
         }.getOrNull()
     }
 
     image.value?.let { bitmap ->
-        val colorFilter = if (isBlackAndWhite) {
+        val colorFilter = if (isBlackAndWhite && renderSettings.type == ExportType.GRAYSCALE) {
             ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
         } else {
             null

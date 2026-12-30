@@ -1,5 +1,6 @@
 package com.rhuertas.cv01controller
 
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.compose.foundation.Image
@@ -20,21 +21,45 @@ actual fun LocalImage(
     contentDescription: String?,
     modifier: Modifier,
     isBlackAndWhite: Boolean,
+    renderSettings: RenderSettings,
 ) {
     val context = LocalContext.current
-    val image = produceState<ImageBitmap?>(initialValue = null, uri) {
+    val image = produceState<ImageBitmap?>(initialValue = null, uri, isBlackAndWhite, renderSettings.type, renderSettings.threshold) {
         val parsedUri = Uri.parse(uri)
-        value = when (parsedUri.scheme) {
+        val decoded = when (parsedUri.scheme) {
             "file" -> runCatching { BitmapFactory.decodeFile(parsedUri.toFile().absolutePath) }.getOrNull()
             "data" -> dataUrlToByteArray(uri)?.let { bytes -> BitmapFactory.decodeByteArray(bytes, 0, bytes.size) }
             else -> context.contentResolver.openInputStream(parsedUri)?.use { inputStream ->
                 BitmapFactory.decodeStream(inputStream)
             }
-        }?.asImageBitmap()
+        }
+
+        value = if (decoded != null && isBlackAndWhite && renderSettings.type == ExportType.THRESHOLD) {
+            val mutable = decoded.copy(Bitmap.Config.ARGB_8888, true)
+            val width = mutable.width
+            val height = mutable.height
+            val pixels = IntArray(width * height)
+            mutable.getPixels(pixels, 0, width, 0, 0, width, height)
+            val thresholdInt = (renderSettings.threshold * 255f).toInt().coerceIn(0, 255)
+            for (i in pixels.indices) {
+                val pixel = pixels[i]
+                val alpha = (pixel shr 24) and 0xff
+                val red = (pixel shr 16) and 0xff
+                val green = (pixel shr 8) and 0xff
+                val blue = pixel and 0xff
+                val luminance = (0.299 * red + 0.587 * green + 0.114 * blue).toInt()
+                val color = if (luminance > thresholdInt) 0xFFFFFFFF.toInt() else 0xFF000000.toInt()
+                pixels[i] = (alpha shl 24) or (color and 0x00FFFFFF)
+            }
+            mutable.setPixels(pixels, 0, width, 0, 0, width, height)
+            mutable.asImageBitmap()
+        } else {
+            decoded?.asImageBitmap()
+        }
     }
 
     image.value?.let { bitmap ->
-        val colorFilter = if (isBlackAndWhite) {
+        val colorFilter = if (isBlackAndWhite && renderSettings.type == ExportType.GRAYSCALE) {
             ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
         } else {
             null

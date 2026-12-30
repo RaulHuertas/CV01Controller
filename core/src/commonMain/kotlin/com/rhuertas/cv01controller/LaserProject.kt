@@ -124,8 +124,8 @@ data class LaserProject(
         return copy(target = TargetImage(originalImage = info, workspaceArea = newWorkspaceArea))
     }
 
-    fun updateRenderSettings(newSpeed: Float, newPower: Float, newType: ExportType): LaserProject {
-        return copy(renderSettings = renderSettings.copy(speed = newSpeed, power = newPower, type = newType))
+    fun updateRenderSettings(newSpeed: Float, newPower: Float, newType: ExportType, newThreshold: Float = renderSettings.threshold): LaserProject {
+        return copy(renderSettings = renderSettings.copy(speed = newSpeed, power = newPower, type = newType, threshold = newThreshold))
     }
 
 }

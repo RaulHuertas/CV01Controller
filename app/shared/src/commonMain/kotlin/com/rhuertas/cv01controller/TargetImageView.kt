@@ -21,6 +21,7 @@ fun TargetImageView(
     workspaceHeight: Float,
     modifier: Modifier = Modifier,
     isBlackAndWhite: Boolean = false,
+    renderSettings: RenderSettings = RenderSettings(),
     relocateTargetImage: (Float, Float) -> Unit,
 ) {
     val imgW = target.workspaceArea.width * scale
@@ -64,7 +65,8 @@ fun TargetImageView(
             uri = target.originalImage.uri,
             contentDescription = "Target Image",
             modifier = Modifier.fillMaxSize(),
-            isBlackAndWhite = isBlackAndWhite
+            isBlackAndWhite = isBlackAndWhite,
+            renderSettings = renderSettings
         )
     }
 }

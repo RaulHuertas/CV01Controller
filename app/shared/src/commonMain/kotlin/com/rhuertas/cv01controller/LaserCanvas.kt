@@ -27,6 +27,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
@@ -58,7 +59,7 @@ fun LaserCanvas(
     setTargetImage: (OriginalImageInfo) -> Unit,
     relocateTargetImage: (Float, Float) -> Unit,
     redimensionTargetImage: (Float, Float) -> Unit,
-    updateRenderSettings: (Float, Float, ExportType) -> Unit,
+    updateRenderSettings: (Float, Float, ExportType, Float) -> Unit,
     imagePicker: ImagePicker,
     projectExporter: ProjectExporter,
     modifier: Modifier = Modifier,
@@ -71,7 +72,7 @@ fun LaserCanvas(
             renderSettings = project.renderSettings,
             onDismiss = { showRenderSettingsDialog = false },
             onConfirm = { speed, power, type ->
-                updateRenderSettings(speed, power, type)
+                updateRenderSettings(speed, power, type, project.renderSettings.threshold)
                 showRenderSettingsDialog = false
             }
         )
@@ -128,6 +129,7 @@ fun LaserCanvas(
                         scale = scale,
                         workspaceHeight = project.workspace.height,
                         isBlackAndWhite = isBlackAndWhite,
+                        renderSettings = project.renderSettings,
                         relocateTargetImage = relocateTargetImage
                     )
                 }
@@ -151,6 +153,28 @@ fun LaserCanvas(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    //Text(
+                    //    text = "Threshold: ${((project.renderSettings.threshold * 100f).coerceIn(0f, 100f)).toInt()}%"
+                    //)
+                    Slider(
+                        value = project.renderSettings.threshold * 100f,
+                        onValueChange = { newValue ->
+                            updateRenderSettings(
+                                project.renderSettings.speed,
+                                project.renderSettings.power,
+                                project.renderSettings.type,
+                                newValue / 100f
+                            )
+                        },
+                        valueRange = 0f..100f,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+
                 FlowRow(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
                     horizontalArrangement = Arrangement.Center,
