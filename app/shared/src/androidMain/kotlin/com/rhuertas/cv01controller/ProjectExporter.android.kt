@@ -1,30 +1,44 @@
 package com.rhuertas.cv01controller
 
-import android.os.Environment
+import android.net.Uri
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
-import java.io.File
+import androidx.core.net.toFile
 
 @Composable
 actual fun rememberProjectExporter(): ProjectExporter {
     val context = LocalContext.current
-    return remember(context) {
+
+    val launcher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("text/plain")
+    ) { uri: Uri? ->
+        uri?.let { destinationUri ->
+            runCatching {
+                context.contentResolver.openOutputStream(destinationUri)?.use { outputStream ->
+                    outputStream.write("Testing!".toByteArray())
+                }
+                Toast.makeText(
+                    context,
+                    "Exported successfully to ${destinationUri.toFile().name}",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }.onFailure {
+                Toast.makeText(context, "Export failed: ${it.localizedMessage}", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    return remember {
         object : ProjectExporter {
             override fun export() {
-                val dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS)
-                    ?: context.getExternalFilesDir(null)
-                    ?: context.filesDir
-                if (dir != null) {
-                    if (!dir.exists()) dir.mkdirs()
-                    val gcodeFile = File(dir, "a.gcode")
-                    runCatching {
-                        gcodeFile.writeText("Testing!")
-                        Toast.makeText(context, "Exported to ${gcodeFile.absolutePath}", Toast.LENGTH_LONG).show()
-                    }.onFailure {
-                        Toast.makeText(context, "Export failed: ${it.localizedMessage}", Toast.LENGTH_LONG).show()
-                    }
+                runCatching {
+                    launcher.launch("a.gcode")
+                }.onFailure {
+                    Toast.makeText(context, "Export failed to launch: ${it.localizedMessage}", Toast.LENGTH_LONG).show()
                 }
             }
         }
