@@ -115,9 +115,22 @@ data class LaserProject(
     }
 
     fun setTargetImage(info: OriginalImageInfo): LaserProject {
+        var w = info.physical_width
+        var h = info.physical_height
+        if (w>this.workspace.width){
+           val fix_scale = workspace.width / w;
+           w = workspace.width
+           h = h*fix_scale
+        }
+        if (h>this.workspace.height){
+            val fix_scale = workspace.height / h;
+            h = workspace.height;
+            w = w*fix_scale
+        }
+
         val newWorkspaceArea = WorkspaceArea(
-            width = info.physical_width,
-            height = info.physical_height,
+            width = w,
+            height = h,
             x = 0f,
             y = 0f
         )

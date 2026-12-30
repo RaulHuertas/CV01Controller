@@ -93,47 +93,47 @@ fun LaserCanvas(
                 .background(Color(0xFFF0F0F0)),
             contentAlignment = Alignment.Center
         ) {
-            val workspaceAspectRatio = project.workspace.width / project.workspace.height;
+            if (constraints.maxWidth > 0) {
+                val workspaceAspectRatio = project.workspace.width / project.workspace.height
 
-            val containerWidth = constraints.maxWidth.toFloat()
-            val containerHeight = containerWidth / workspaceAspectRatio
+                val containerWidth = constraints.maxWidth.toFloat()
+                val containerHeight = containerWidth / workspaceAspectRatio
 
-            val scaleX = containerWidth / project.workspace.width
-            val scaleY = containerHeight / project.workspace.height
-            val scale = scaleX;
-            val workspacePixelWidth = project.workspace.width * scale
-            val workspacePixelHeight = project.workspace.height * scale
+                val scale = containerWidth / project.workspace.width
+                val workspacePixelWidth = project.workspace.width * scale
+                val workspacePixelHeight = project.workspace.height * scale
 
-            //image view
-            Box(
-                modifier = Modifier
-                    .size(
-                        width = with(LocalDensity.current) { workspacePixelWidth.toDp() },
-                        height = with(LocalDensity.current) { workspacePixelHeight.toDp() }
-                    )
-                    .background(Color.White)
-            ) {
+                //image view
+                Box(
+                    modifier = Modifier
+                        .size(
+                            width = with(LocalDensity.current) { workspacePixelWidth.toDp() },
+                            height = with(LocalDensity.current) { workspacePixelHeight.toDp() }
+                        )
+                        .background(Color.White)
+                ) {
 
-                // Draw workspace border
-                Canvas(modifier = Modifier.fillMaxSize()) {
-                    drawRect(
-                        color = Color.Gray,
-                        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2f)
-                    )
+                    // Draw workspace border
+                    Canvas(modifier = Modifier.fillMaxSize()) {
+                        drawRect(
+                            color = Color.Gray,
+                            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2f)
+                        )
+                    }
+
+                    //Render target image if present
+                    project.target?.let { target ->
+                        TargetImageView(
+                            target = target,
+                            scale = scale,
+                            workspaceHeight = project.workspace.height,
+                            isBlackAndWhite = isBlackAndWhite,
+                            renderSettings = project.renderSettings,
+                            relocateTargetImage = relocateTargetImage
+                        )
+                    }
+
                 }
-
-                //Render target image if present
-                project.target?.let { target ->
-                    TargetImageView(
-                        target = target,
-                        scale = scale,
-                        workspaceHeight = project.workspace.height,
-                        isBlackAndWhite = isBlackAndWhite,
-                        renderSettings = project.renderSettings,
-                        relocateTargetImage = relocateTargetImage
-                    )
-                }
-
             }
         }
 
