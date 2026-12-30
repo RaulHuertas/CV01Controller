@@ -25,6 +25,7 @@ fun App() {
             setTargetImage = viewModel::setTargetImage,
             relocateTargetImage = viewModel::reloacteTargetImage,
             redimensionTargetImage = viewModel::redimensionTargetImage,
+            updateRenderSettings = viewModel::updateRenderSettings,
             imagePicker = imagePicker,
             projectExporter = projectExporter,
             modifier = Modifier.fillMaxSize(),

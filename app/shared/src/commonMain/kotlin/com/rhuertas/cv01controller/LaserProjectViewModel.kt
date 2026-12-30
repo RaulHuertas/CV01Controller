@@ -43,4 +43,8 @@ class LaserProjectViewModel(
     fun setTargetImage(info: OriginalImageInfo) {
         updateAndSave { it.setTargetImage(info) }
     }
+
+    fun updateRenderSettings(newSpeed: Float, newPower: Float, newType: ExportType) {
+        updateAndSave { it.updateRenderSettings(newSpeed, newPower, newType) }
+    }
 }

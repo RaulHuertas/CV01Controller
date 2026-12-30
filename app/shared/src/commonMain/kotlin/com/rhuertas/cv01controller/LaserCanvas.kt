@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,6 +26,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
@@ -56,11 +58,24 @@ fun LaserCanvas(
     setTargetImage: (OriginalImageInfo) -> Unit,
     relocateTargetImage: (Float, Float) -> Unit,
     redimensionTargetImage: (Float, Float) -> Unit,
+    updateRenderSettings: (Float, Float, ExportType) -> Unit,
     imagePicker: ImagePicker,
     projectExporter: ProjectExporter,
     modifier: Modifier = Modifier,
 ) {
     var isBlackAndWhite by remember { mutableStateOf(false) }
+    var showRenderSettingsDialog by remember { mutableStateOf(false) }
+
+    if (showRenderSettingsDialog) {
+        RenderSettingsDialog(
+            renderSettings = project.renderSettings,
+            onDismiss = { showRenderSettingsDialog = false },
+            onConfirm = { speed, power, type ->
+                updateRenderSettings(speed, power, type)
+                showRenderSettingsDialog = false
+            }
+        )
+    }
 
     Column(
         modifier = modifier
@@ -136,18 +151,22 @@ fun LaserCanvas(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Row(
+                FlowRow(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
                     horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalArrangement = Arrangement.Center
                 ) {
-                    Checkbox(
-                        checked = isBlackAndWhite,
-                        onCheckedChange = { isBlackAndWhite = it }
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text("Preview")
-                    Spacer(modifier = Modifier.width(16.dp))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
+                    ) {
+                        Checkbox(
+                            checked = isBlackAndWhite,
+                            onCheckedChange = { isBlackAndWhite = it }
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("Preview")
+                    }
                     Button(
                         onClick = {
                             imagePicker.pickImage(grayscale = isBlackAndWhite) { info ->
@@ -155,18 +174,25 @@ fun LaserCanvas(
                                     setTargetImage(info)
                                 }
                             }
-                        }
+                        },
+                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
                     ) {
                         Text("Select Image")
                     }
-                    Spacer(modifier = Modifier.width(8.dp))
+                    Button(
+                        onClick = { showRenderSettingsDialog = true },
+                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
+                    ) {
+                        Text("Render Settings")
+                    }
                     Button(
                         onClick = {
                             projectExporter.export()
                         },
                         colors = ButtonDefaults.buttonColors(
                             containerColor = Color(0xFF4CAF50)
-                        )
+                        ),
+                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
                     ) {
                         Text("Export")
                     }
@@ -371,6 +397,90 @@ private fun NumberInputDialog(
                 onClick = { onConfirm(textValue.text) }
             ) {
                 Text("OK")
+            }
+        },
+        dismissButton = {
+            Button(
+                onClick = onDismiss
+            ) {
+                Text("Cancel")
+            }
+        }
+    )
+
+    LaunchedEffect(Unit) {
+        focusRequester.requestFocus()
+    }
+}
+
+@Composable
+private fun RenderSettingsDialog(
+    renderSettings: RenderSettings,
+    onDismiss: () -> Unit,
+    onConfirm: (Float, Float, ExportType) -> Unit
+) {
+    var speedText by remember(renderSettings.speed) {
+        mutableStateOf(TextFieldValue(renderSettings.speed.toString(), selection = TextRange(renderSettings.speed.toString().length)))
+    }
+    var powerText by remember(renderSettings.power) {
+        mutableStateOf(TextFieldValue(renderSettings.power.toString(), selection = TextRange(renderSettings.power.toString().length)))
+    }
+    var exportType by remember(renderSettings.type) { mutableStateOf(renderSettings.type) }
+    val focusRequester = remember { FocusRequester() }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Render Settings") },
+        text = {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                TextField(
+                    value = speedText,
+                    onValueChange = { speedText = it },
+                    singleLine = true,
+                    label = { Text("Speed") },
+                    modifier = Modifier.focusRequester(focusRequester)
+                )
+                TextField(
+                    value = powerText,
+                    onValueChange = { powerText = it },
+                    singleLine = true,
+                    label = { Text("Power") }
+                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text("Type:")
+                    Button(
+                        onClick = { exportType = ExportType.GRAYSCALE },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (exportType == ExportType.GRAYSCALE) MaterialTheme.colorScheme.primary else Color.Gray
+                        )
+                    ) {
+                        Text("Grayscale")
+                    }
+                    Button(
+                        onClick = { exportType = ExportType.THRESHOLD },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (exportType == ExportType.THRESHOLD) MaterialTheme.colorScheme.primary else Color.Gray
+                        )
+                    ) {
+                        Text("Threshold")
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    val s = speedText.text.toFloatOrNull() ?: renderSettings.speed
+                    val p = powerText.text.toFloatOrNull() ?: renderSettings.power
+                    onConfirm(s, p, exportType)
+                }
+            ) {
+                Text("Accept")
             }
         },
         dismissButton = {

@@ -37,10 +37,10 @@ enum class ExportType{
 @Serializable
 data class RenderSettings(
     //Laser operation parameters
-    val speed: Float,
-    val power: Float,
-    val type: ExportType,
-    val threshold: Float,
+    val speed: Float = 0.5f,
+    val power: Float = 0.5f,
+    val type: ExportType = ExportType.GRAYSCALE,
+    val threshold: Float = 0.5f,
 )
 
 @Serializable
@@ -122,6 +122,10 @@ data class LaserProject(
             y = (workspace.height - info.physical_height) / 2f
         )
         return copy(target = TargetImage(originalImage = info, workspaceArea = newWorkspaceArea))
+    }
+
+    fun updateRenderSettings(newSpeed: Float, newPower: Float, newType: ExportType): LaserProject {
+        return copy(renderSettings = renderSettings.copy(speed = newSpeed, power = newPower, type = newType))
     }
 
 }
