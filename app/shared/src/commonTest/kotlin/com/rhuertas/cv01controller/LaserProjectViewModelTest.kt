@@ -31,5 +31,7 @@ class LaserProjectViewModelTest {
         assertEquals("new_image.png", viewModel.project.value.target?.originalImage?.uri)
         assertEquals(50f, viewModel.project.value.target?.workspaceArea?.width)
         assertEquals(60f, viewModel.project.value.target?.workspaceArea?.height)
+        assertEquals(0f, viewModel.project.value.target?.workspaceArea?.x)
+        assertEquals(0f, viewModel.project.value.target?.workspaceArea?.y)
     }
 }

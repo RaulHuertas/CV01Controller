@@ -39,4 +39,4 @@ Use the run button in your IDE's editor gutter, or run tests using Gradle tasks:
 
 #TODO
 - Generate code
-- Preview image
+- Preview image, using native code
