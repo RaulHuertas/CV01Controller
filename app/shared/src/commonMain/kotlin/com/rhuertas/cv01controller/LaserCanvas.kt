@@ -23,6 +23,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -56,6 +57,7 @@ fun LaserCanvas(
     relocateTargetImage: (Float, Float) -> Unit,
     redimensionTargetImage: (Float, Float) -> Unit,
     imagePicker: ImagePicker,
+    projectExporter: ProjectExporter,
     modifier: Modifier = Modifier,
 ) {
     var isBlackAndWhite by remember { mutableStateOf(false) }
@@ -147,16 +149,33 @@ fun LaserCanvas(
                     Text("Preview")
                 }
 
-                Button(
-                    onClick = {
-                        imagePicker.pickImage(grayscale = isBlackAndWhite) { info ->
-                            if (info != null) {
-                                setTargetImage(info)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Button(
+                        onClick = {
+                            imagePicker.pickImage(grayscale = isBlackAndWhite) { info ->
+                                if (info != null) {
+                                    setTargetImage(info)
+                                }
                             }
                         }
+                    ) {
+                        Text("Select Image")
                     }
-                ) {
-                    Text("Select Image")
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Button(
+                        onClick = {
+                            projectExporter.export()
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF4CAF50)
+                        )
+                    ) {
+                        Text("Export")
+                    }
                 }
 
                 project.target?.let { target ->

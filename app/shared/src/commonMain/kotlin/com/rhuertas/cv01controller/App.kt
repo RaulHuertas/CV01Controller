@@ -14,6 +14,7 @@ import androidx.compose.ui.tooling.preview.Preview
 fun App() {
     MaterialTheme {
         val imagePicker = rememberImagePicker()
+        val projectExporter = rememberProjectExporter()
         val projectStorage = rememberProjectStorage()
         val viewModel = remember(projectStorage) { LaserProjectViewModel(projectStorage) }
         val project by viewModel.project.collectAsState()
@@ -25,6 +26,7 @@ fun App() {
             relocateTargetImage = viewModel::reloacteTargetImage,
             redimensionTargetImage = viewModel::redimensionTargetImage,
             imagePicker = imagePicker,
+            projectExporter = projectExporter,
             modifier = Modifier.fillMaxSize(),
         )
     }
