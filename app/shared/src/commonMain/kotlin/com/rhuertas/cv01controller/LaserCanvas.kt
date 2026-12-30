@@ -137,8 +137,8 @@ fun LaserCanvas(
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 4.dp),
-                    horizontalArrangement = Arrangement.Start,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                    horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Checkbox(
@@ -147,13 +147,7 @@ fun LaserCanvas(
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text("Preview")
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+                    Spacer(modifier = Modifier.width(16.dp))
                     Button(
                         onClick = {
                             imagePicker.pickImage(grayscale = isBlackAndWhite) { info ->

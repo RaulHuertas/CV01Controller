@@ -29,11 +29,18 @@ data class TargetImage(
     val workspaceArea: WorkspaceArea,
 )
 
+enum class ExportType{
+    THRESHOLD,
+    GRAYSCALE,
+}
+
 @Serializable
 data class RenderSettings(
     //Laser operation parameters
     val speed: Float,
     val power: Float,
+    val type: ExportType,
+    val threshold: Float,
 )
 
 @Serializable
@@ -45,7 +52,6 @@ data class LaserWorkspaceSpecs(
     val yPrecision: Float
 )
 
-
 @Serializable
 data class LaserProject(
     val target: TargetImage? = null,
@@ -55,7 +61,12 @@ data class LaserProject(
         xPrecision=0.1f,
         yPrecision=0.1f
     ),
-    val renderSettings: RenderSettings = RenderSettings( speed = 0.5f, power = 0.5f)
+    val renderSettings: RenderSettings = RenderSettings(
+        speed = 0.5f,
+        power = 0.5f,
+        type = ExportType.GRAYSCALE,
+        threshold = 0.5f,
+    )
 ) {
     fun redimensionTargetImage(newWidth: Float, newHeight: Float): LaserProject {
         val target = target ?: return this
