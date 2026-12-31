@@ -14,7 +14,7 @@ data class ClippedArea(
     val width: Float get() = sizeX
     val height: Float get() = sizeY
 }
-
+//Returns coordinates in workspace coordinates
 fun clipImageToWorkspace(image: TargetImage, workspace: LaserWorkspaceSpecs): ClippedArea? {
     val clippedLeft = maxOf(0.0f, image.workspaceArea.x)
     val clippedBottom = maxOf(0.0f, image.workspaceArea.y)
@@ -79,14 +79,31 @@ fun generateGCode(project: LaserProject): String {
 
         sb.append("G0 X${formatFloat(lineStartX)} Y${formatFloat(currentY)}\n")
 
-        for (x in 0 until processed.width) {
+        var x = 0
+        while (x < processed.width) {
             val pixelIntensity = processed.pixels[y * processed.width + x].toInt() and 0xff
             val normalizedPower = pixelIntensity / 255f
             val laserPower = (minPower + powerRange * normalizedPower * project.renderSettings.power).roundToInt().coerceIn(minPower, maxPower)
 
-            val currentX = startX + (x * project.workspace.xPrecision)
+            var runLength = 1
+            while (x + runLength < processed.width) {
+                val nextIntensity = processed.pixels[y * processed.width + (x + runLength)].toInt() and 0xff
+                val nextNormalized = nextIntensity / 255f
+                val nextPower = (minPower + powerRange * nextNormalized * project.renderSettings.power).roundToInt().coerceIn(minPower, maxPower)
+                if (nextPower == laserPower) {
+                    runLength++
+                } else {
+                    break
+                }
+            }
+
+            val endPixelX = x + runLength - 1
+            val currentX = startX + (endPixelX * project.workspace.xPrecision)
+
             sb.append("M106 S$laserPower\n")
             sb.append("G1 X${formatFloat(currentX)} Y${formatFloat(currentY)}\n")
+
+            x += runLength
         }
         sb.append("M107\n")
     }
