@@ -39,8 +39,18 @@ kotlin {
     }
 
     sourceSets {
+        val nonAndroidMain by creating {
+            dependsOn(commonMain.get())
+        }
+        jvmMain.get().dependsOn(nonAndroidMain)
+        iosArm64Main.get().dependsOn(nonAndroidMain)
+        iosSimulatorArm64Main.get().dependsOn(nonAndroidMain)
+        jsMain.get().dependsOn(nonAndroidMain)
+        wasmJsMain.get().dependsOn(nonAndroidMain)
+
         commonMain.dependencies {
             implementation(libs.kotlinx.serialization.json)
+            implementation(libs.compose.ui)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
