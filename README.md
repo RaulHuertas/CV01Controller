@@ -1,6 +1,15 @@
-#CV01Controller
+# CV01Controller
 
 A G-Code generator for the Creality CV01 laser engraver. This application allows you to load an image, adjust its position and size within the laser's workspace, and generate G-Code for engraving.
+## Testing the laser engraver
+The CV01 uses marlin. Some observationations about the CV01 marlin implementation:
+- M106 S5 -> laser min power
+- M106 S255 -> laser max power
+- M107 -> laser off
+- M0 -> pause program
+- G28 -> return to home
+- F0 -> slower speed(stop)
+- F36000-> highest speed
 
 ## Running the application
 Use the run configurations provided by the run widget in your IDE's toolbar. You can also use these commands and
@@ -30,5 +39,4 @@ Use the run button in your IDE's editor gutter, or run tests using Gradle tasks:
 
 #TODO
 - Generate code
-- Preview image
-- Teclado cubre los números
+- Preview image, using native code

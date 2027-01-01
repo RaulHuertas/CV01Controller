@@ -31,5 +31,17 @@ class LaserProjectViewModelTest {
         assertEquals("new_image.png", viewModel.project.value.target?.originalImage?.uri)
         assertEquals(50f, viewModel.project.value.target?.workspaceArea?.width)
         assertEquals(60f, viewModel.project.value.target?.workspaceArea?.height)
+        assertEquals(0f, viewModel.project.value.target?.workspaceArea?.x)
+        assertEquals(0f, viewModel.project.value.target?.workspaceArea?.y)
+
+        // Test large image fitting within workspace bounds and positioning at 0,0
+        val largeInfo = OriginalImageInfo(500f, 1000f, 5000f, 10000f, "large_image.png")
+        viewModel.setTargetImage(largeInfo)
+        val targetArea = viewModel.project.value.target?.workspaceArea
+        assertNotNull(targetArea)
+        assertEquals(0f, targetArea.x)
+        assertEquals(0f, targetArea.y)
+        assertEquals(200f, targetArea.height) // constrained by max workspace height (200f)
+        assertEquals(100f, targetArea.width, 0.01f) // constrained proportionally
     }
 }

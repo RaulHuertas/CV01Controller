@@ -17,6 +17,7 @@ fun App() {
         val projectStorage = rememberProjectStorage()
         val viewModel = remember(projectStorage) { LaserProjectViewModel(projectStorage) }
         val project by viewModel.project.collectAsState()
+        val projectExporter = rememberProjectExporter(project)
 
         LaserCanvas(
             project = project,
@@ -24,7 +25,9 @@ fun App() {
             setTargetImage = viewModel::setTargetImage,
             relocateTargetImage = viewModel::reloacteTargetImage,
             redimensionTargetImage = viewModel::redimensionTargetImage,
+            updateRenderSettings = viewModel::updateRenderSettings,
             imagePicker = imagePicker,
+            projectExporter = projectExporter,
             modifier = Modifier.fillMaxSize(),
         )
     }

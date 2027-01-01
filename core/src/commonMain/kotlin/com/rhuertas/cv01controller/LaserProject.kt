@@ -29,11 +29,18 @@ data class TargetImage(
     val workspaceArea: WorkspaceArea,
 )
 
+enum class ExportType{
+    THRESHOLD,
+    GRAYSCALE,
+}
+
 @Serializable
 data class RenderSettings(
     //Laser operation parameters
-    val speed: Float,
-    val power: Float,
+    val speed: Float = 0.5f,
+    val power: Float = 0.5f,
+    val type: ExportType = ExportType.GRAYSCALE,
+    val threshold: Float = 0.5f,
 )
 
 @Serializable
@@ -45,7 +52,6 @@ data class LaserWorkspaceSpecs(
     val yPrecision: Float
 )
 
-
 @Serializable
 data class LaserProject(
     val target: TargetImage? = null,
@@ -55,7 +61,12 @@ data class LaserProject(
         xPrecision=0.1f,
         yPrecision=0.1f
     ),
-    val renderSettings: RenderSettings = RenderSettings( speed = 0.5f, power = 0.5f)
+    val renderSettings: RenderSettings = RenderSettings(
+        speed = 0.5f,
+        power = 0.5f,
+        type = ExportType.GRAYSCALE,
+        threshold = 0.5f,
+    )
 ) {
     fun redimensionTargetImage(newWidth: Float, newHeight: Float): LaserProject {
         val target = target ?: return this
@@ -104,13 +115,30 @@ data class LaserProject(
     }
 
     fun setTargetImage(info: OriginalImageInfo): LaserProject {
+        var w = info.physical_width
+        var h = info.physical_height
+        if (w>this.workspace.width){
+           val fix_scale = workspace.width / w;
+           w = workspace.width
+           h = h*fix_scale
+        }
+        if (h>this.workspace.height){
+            val fix_scale = workspace.height / h;
+            h = workspace.height;
+            w = w*fix_scale
+        }
+
         val newWorkspaceArea = WorkspaceArea(
-            width = info.physical_width,
-            height = info.physical_height,
-            x = (workspace.width - info.physical_width) / 2f,
-            y = (workspace.height - info.physical_height) / 2f
+            width = w,
+            height = h,
+            x = 0f,
+            y = 0f
         )
         return copy(target = TargetImage(originalImage = info, workspaceArea = newWorkspaceArea))
+    }
+
+    fun updateRenderSettings(newSpeed: Float, newPower: Float, newType: ExportType, newThreshold: Float = renderSettings.threshold): LaserProject {
+        return copy(renderSettings = renderSettings.copy(speed = newSpeed, power = newPower, type = newType, threshold = newThreshold))
     }
 
 }

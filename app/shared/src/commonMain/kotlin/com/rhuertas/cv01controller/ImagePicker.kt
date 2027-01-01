@@ -16,6 +16,7 @@ expect fun LocalImage(
     contentDescription: String?,
     modifier: Modifier = Modifier,
     isBlackAndWhite: Boolean = false,
+    renderSettings: RenderSettings = RenderSettings(),
 )
 
 fun dataUrlToByteArray(dataUrl: String): ByteArray? {
