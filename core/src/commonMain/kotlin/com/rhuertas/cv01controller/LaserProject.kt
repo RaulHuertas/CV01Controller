@@ -59,7 +59,7 @@ data class LaserProject(
         width = 170f,height=200f,
         name="CV01",
         xPrecision=0.1f,
-        yPrecision=0.756f
+        yPrecision=0.1f
     ),
     val renderSettings: RenderSettings = RenderSettings(
         speed = 0.5f,
