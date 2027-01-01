@@ -10,6 +10,8 @@ The CV01 uses marlin. Some observationations about the CV01 marlin implementatio
 - G28 -> return to home
 - F0 -> slower speed(stop)
 - F36000-> highest speed
+- It only moves in one axis at a time, so it will move in a zig-zag pattern when engraving an image.
+- Precision in both x and y axis is 0.1mm
 
 ## Running the application
 Use the run configurations provided by the run widget in your IDE's toolbar. You can also use these commands and
@@ -38,5 +40,6 @@ Use the run button in your IDE's editor gutter, or run tests using Gradle tasks:
 - iOS tests: `./gradlew :app:shared:iosSimulatorArm64Test`
 
 #TODO
-- Generate code
 - Preview image, using native code
+- Invert y image coordinates
+- Alternate between horizontal and vertical lines when engraving
