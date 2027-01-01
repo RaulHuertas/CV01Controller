@@ -25,7 +25,7 @@ actual fun rememberProjectExporter(project: LaserProject): ProjectExporter {
     val context = LocalContext.current
 
     val launcher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.CreateDocument("text/plain")
+        contract = ActivityResultContracts.CreateDocument("application/octet-stream")
     ) { uri: Uri? ->
         if (uri != null) {
             runCatching {
