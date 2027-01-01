@@ -11,7 +11,7 @@ import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import org.jetbrains.skia.Image
 
-private fun applyThresholdToSkiaImage(skiaImage: org.jetbrains.skia.Image, threshold: Float): ImageBitmap {
+private fun applyThresholdToSkiaImage(skiaImage: org.jetbrains.skia.Image, threshold: Float, invert: Boolean): ImageBitmap {
     val bitmap = org.jetbrains.skia.Bitmap().apply {
         allocPixels(skiaImage.imageInfo)
         skiaImage.readPixels(this, 0, 0)
@@ -26,7 +26,9 @@ private fun applyThresholdToSkiaImage(skiaImage: org.jetbrains.skia.Image, thres
         val green = pixels[i + 1].toInt() and 0xff
         val blue = pixels[i + 2].toInt() and 0xff
         val luminance = (0.299 * red + 0.587 * green + 0.114 * blue).toInt()
-        val newVal = if (luminance > thresholdInt) 0.toByte() else 255.toByte()
+        val above = luminance > thresholdInt
+        val showBlack = if (invert) !above else above
+        val newVal = if (showBlack) 0.toByte() else 255.toByte()
 
         pixels[i] = newVal
         pixels[i + 1] = newVal
@@ -49,13 +51,13 @@ actual fun LocalImage(
     isBlackAndWhite: Boolean,
     renderSettings: RenderSettings,
 ) {
-    val image = produceState<ImageBitmap?>(initialValue = null, uri, isBlackAndWhite, renderSettings.type, renderSettings.threshold) {
+    val image = produceState<ImageBitmap?>(initialValue = null, uri, isBlackAndWhite, renderSettings.type, renderSettings.threshold, renderSettings.invert) {
         value = runCatching {
             val bytes = dataUrlToByteArray(uri)
             bytes?.let { 
                 val skiaImage = Image.makeFromEncoded(it)
                 if (isBlackAndWhite && renderSettings.type == ExportType.THRESHOLD) {
-                    applyThresholdToSkiaImage(skiaImage, renderSettings.threshold)
+                    applyThresholdToSkiaImage(skiaImage, renderSettings.threshold, renderSettings.invert)
                 } else {
                     skiaImage.toComposeImageBitmap()
                 }
@@ -65,14 +67,25 @@ actual fun LocalImage(
 
     image.value?.let { bitmap ->
         val colorFilter = if (isBlackAndWhite && renderSettings.type == ExportType.GRAYSCALE) {
-            ColorFilter.colorMatrix(ColorMatrix(
-                floatArrayOf(
-                    -0.299f, -0.587f, -0.114f, 0f, 255f,
-                    -0.299f, -0.587f, -0.114f, 0f, 255f,
-                    -0.299f, -0.587f, -0.114f, 0f, 255f,
-                    0f, 0f, 0f, 1f, 0f
-                )
-            ))
+            if (renderSettings.invert) {
+                ColorFilter.colorMatrix(ColorMatrix(
+                    floatArrayOf(
+                        -0.299f, -0.587f, -0.114f, 0f, 255f,
+                        -0.299f, -0.587f, -0.114f, 0f, 255f,
+                        -0.299f, -0.587f, -0.114f, 0f, 255f,
+                        0f, 0f, 0f, 1f, 0f
+                    )
+                ))
+            } else {
+                ColorFilter.colorMatrix(ColorMatrix(
+                    floatArrayOf(
+                        0.299f, 0.587f, 0.114f, 0f, 0f,
+                        0.299f, 0.587f, 0.114f, 0f, 0f,
+                        0.299f, 0.587f, 0.114f, 0f, 0f,
+                        0f, 0f, 0f, 1f, 0f
+                    )
+                ))
+            }
         } else {
             null
         }

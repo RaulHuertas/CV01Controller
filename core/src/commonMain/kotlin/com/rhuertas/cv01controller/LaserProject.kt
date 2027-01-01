@@ -41,6 +41,7 @@ data class RenderSettings(
     val power: Float = 0.5f,
     val type: ExportType = ExportType.GRAYSCALE,
     val threshold: Float = 0.5f,
+    val invert: Boolean = false,
 )
 
 @Serializable
@@ -66,6 +67,7 @@ data class LaserProject(
         power = 0.5f,
         type = ExportType.GRAYSCALE,
         threshold = 0.5f,
+        invert = true,
     )
 ) {
     fun redimensionTargetImage(newWidth: Float, newHeight: Float): LaserProject {
@@ -137,8 +139,8 @@ data class LaserProject(
         return copy(target = TargetImage(originalImage = info, workspaceArea = newWorkspaceArea))
     }
 
-    fun updateRenderSettings(newSpeed: Float, newPower: Float, newType: ExportType, newThreshold: Float = renderSettings.threshold): LaserProject {
-        return copy(renderSettings = renderSettings.copy(speed = newSpeed, power = newPower, type = newType, threshold = newThreshold))
+    fun updateRenderSettings(newSpeed: Float, newPower: Float, newType: ExportType, newThreshold: Float = renderSettings.threshold, newInvert: Boolean = renderSettings.invert): LaserProject {
+        return copy(renderSettings = renderSettings.copy(speed = newSpeed, power = newPower, type = newType, threshold = newThreshold, invert = newInvert))
     }
 
 }
