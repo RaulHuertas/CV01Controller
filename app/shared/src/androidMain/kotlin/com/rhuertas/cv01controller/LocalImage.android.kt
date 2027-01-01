@@ -48,7 +48,7 @@ actual fun LocalImage(
                 val green = (pixel shr 8) and 0xff
                 val blue = pixel and 0xff
                 val luminance = (0.299 * red + 0.587 * green + 0.114 * blue).toInt()
-                val color = if (luminance > thresholdInt) 0xFFFFFFFF.toInt() else 0xFF000000.toInt()
+                val color = if (luminance > thresholdInt) 0xFF000000.toInt() else 0xFFFFFFFF.toInt()
                 pixels[i] = (alpha shl 24) or (color and 0x00FFFFFF)
             }
             mutable.setPixels(pixels, 0, width, 0, 0, width, height)
@@ -60,7 +60,14 @@ actual fun LocalImage(
 
     image.value?.let { bitmap ->
         val colorFilter = if (isBlackAndWhite && renderSettings.type == ExportType.GRAYSCALE) {
-            ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
+            ColorFilter.colorMatrix(ColorMatrix(
+                floatArrayOf(
+                    -0.299f, -0.587f, -0.114f, 0f, 255f,
+                    -0.299f, -0.587f, -0.114f, 0f, 255f,
+                    -0.299f, -0.587f, -0.114f, 0f, 255f,
+                    0f, 0f, 0f, 1f, 0f
+                )
+            ))
         } else {
             null
         }

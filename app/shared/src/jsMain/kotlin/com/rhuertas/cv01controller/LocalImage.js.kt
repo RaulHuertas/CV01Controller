@@ -26,7 +26,7 @@ private fun applyThresholdToSkiaImage(skiaImage: org.jetbrains.skia.Image, thres
         val green = pixels[i + 1].toInt() and 0xff
         val blue = pixels[i + 2].toInt() and 0xff
         val luminance = (0.299 * red + 0.587 * green + 0.114 * blue).toInt()
-        val newVal = if (luminance > thresholdInt) 255.toByte() else 0.toByte()
+        val newVal = if (luminance > thresholdInt) 0.toByte() else 255.toByte()
 
         pixels[i] = newVal
         pixels[i + 1] = newVal
@@ -65,7 +65,14 @@ actual fun LocalImage(
 
     image.value?.let { bitmap ->
         val colorFilter = if (isBlackAndWhite && renderSettings.type == ExportType.GRAYSCALE) {
-            ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
+            ColorFilter.colorMatrix(ColorMatrix(
+                floatArrayOf(
+                    -0.299f, -0.587f, -0.114f, 0f, 255f,
+                    -0.299f, -0.587f, -0.114f, 0f, 255f,
+                    -0.299f, -0.587f, -0.114f, 0f, 255f,
+                    0f, 0f, 0f, 1f, 0f
+                )
+            ))
         } else {
             null
         }
