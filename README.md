@@ -42,3 +42,4 @@ Use the run button in your IDE's editor gutter, or run tests using Gradle tasks:
 #TODO
 - Fix y image coordinates(DONE)
 - Alternate between horizontal and vertical lines when engraving(DONE)
+- Fixed logo (DONE)
