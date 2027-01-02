@@ -43,3 +43,8 @@ Use the run button in your IDE's editor gutter, or run tests using Gradle tasks:
 - Fix y image coordinates(DONE)
 - Alternate between horizontal and vertical lines when engraving(DONE)
 - Fixed logo (DONE)
+- Generate code (DONE)
+- Preview image (DONE)
+- Teclado cubre los números (DONE)
+- Preview image, using native code (DONE)
+- Invert y image coordinates (DONE)
