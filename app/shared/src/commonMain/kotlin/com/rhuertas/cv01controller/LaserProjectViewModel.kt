@@ -44,7 +44,7 @@ class LaserProjectViewModel(
         updateAndSave { it.setTargetImage(info) }
     }
 
-    fun updateRenderSettings(newSpeed: Float, newPower: Float, newType: ExportType, newThreshold: Float = _project.value.renderSettings.threshold) {
-        updateAndSave { it.updateRenderSettings(newSpeed, newPower, newType, newThreshold) }
+    fun updateRenderSettings(newSpeed: Float, newPower: Float, newType: ExportType, newThreshold: Float = _project.value.renderSettings.threshold, newInvert: Boolean = _project.value.renderSettings.invert) {
+        updateAndSave { it.updateRenderSettings(newSpeed, newPower, newType, newThreshold, newInvert) }
     }
 }

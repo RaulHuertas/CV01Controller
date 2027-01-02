@@ -23,6 +23,17 @@ compose.desktop {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "com.rhuertas.cv01controller"
             packageVersion = "1.0.0"
+
+            val iconsRoot = project.file("desktop-icons")
+            windows {
+                iconFile.set(iconsRoot.resolve("icon-windows.ico"))
+            }
+            linux {
+                iconFile.set(iconsRoot.resolve("icon-linux.png"))
+            }
+            macOS {
+                iconFile.set(iconsRoot.resolve("icon-mac.png"))
+            }
         }
     }
 }

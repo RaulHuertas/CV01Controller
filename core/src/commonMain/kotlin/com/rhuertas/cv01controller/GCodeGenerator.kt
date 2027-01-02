@@ -74,55 +74,109 @@ fun generateGCode(project: LaserProject): String {
 
     for (y in 0 until processed.height) {
         val currentY = startY + (y * project.workspace.yPrecision)
-        val lineStartX = startX
+        val isEvenRow = y % 2 == 0
 
-        sb.append("G0 X${formatFloat(lineStartX)} Y${formatFloat(currentY)}\n")
+        if (y == 0) {
+            sb.append("G0 X${formatFloat(startX)} Y${formatFloat(currentY)}\n")
+        } else {
+            sb.append("G0 Y${formatFloat(currentY)}\n")
+        }
 
-        var x = 0
-        while (x < processed.width) {
-            val pixelIntensity = processed.pixels[y * processed.width + x].toInt() and 0xff
+        if (isEvenRow) {
+            var x = 0
+            while (x < processed.width) {
+                val pixelIntensity = processed.pixels[y * processed.width + x].toInt() and 0xff
 
-            if (pixelIntensity == 0) {
-                var runLength = 1
-                while (x + runLength < processed.width) {
-                    val nextIntensity = processed.pixels[y * processed.width + (x + runLength)].toInt() and 0xff
-                    if (nextIntensity == 0) {
-                        runLength++
-                    } else {
-                        break
+                if (pixelIntensity == 0) {
+                    var runLength = 1
+                    while (x + runLength < processed.width) {
+                        val nextIntensity = processed.pixels[y * processed.width + (x + runLength)].toInt() and 0xff
+                        if (nextIntensity == 0) {
+                            runLength++
+                        } else {
+                            break
+                        }
                     }
+                    val endPixelX = x + runLength - 1
+                    val currentX = startX + (endPixelX * project.workspace.xPrecision)
+
+                    sb.append("M107\n")
+                    sb.append("G0 X${formatFloat(currentX)} Y${formatFloat(currentY)}\n")
+                    x += runLength
+                } else {
+                    val normalizedPower = pixelIntensity / 255f
+                    val laserPower = (minPower + powerRange * normalizedPower * project.renderSettings.power).roundToInt().coerceIn(minPower, maxPower)
+
+                    var runLength = 1
+                    while (x + runLength < processed.width) {
+                        val nextIntensity = processed.pixels[y * processed.width + (x + runLength)].toInt() and 0xff
+                        if (nextIntensity == 0) {
+                            break
+                        }
+                        val nextNormalized = nextIntensity / 255f
+                        val nextPower = (minPower + powerRange * nextNormalized * project.renderSettings.power).roundToInt().coerceIn(minPower, maxPower)
+                        if (nextPower == laserPower) {
+                            runLength++
+                        } else {
+                            break
+                        }
+                    }
+
+                    val endPixelX = x + runLength - 1
+                    val currentX = startX + (endPixelX * project.workspace.xPrecision)
+
+                    sb.append("M106 S$laserPower\n")
+                    sb.append("G1 X${formatFloat(currentX)} Y${formatFloat(currentY)}\n")
+                    x += runLength
                 }
-                val endPixelX = x + runLength - 1
-                val currentX = startX + (endPixelX * project.workspace.xPrecision)
+            }
+        } else {
+            var x = processed.width - 1
+            while (x >= 0) {
+                val pixelIntensity = processed.pixels[y * processed.width + x].toInt() and 0xff
 
-                sb.append("M107\n")
-                sb.append("G0 X${formatFloat(currentX)} Y${formatFloat(currentY)}\n")
-                x += runLength
-            } else {
-                val normalizedPower = pixelIntensity / 255f
-                val laserPower = (minPower + powerRange * normalizedPower * project.renderSettings.power).roundToInt().coerceIn(minPower, maxPower)
+                if (pixelIntensity == 0) {
+                    var runLength = 1
+                    while (x - runLength >= 0) {
+                        val nextIntensity = processed.pixels[y * processed.width + (x - runLength)].toInt() and 0xff
+                        if (nextIntensity == 0) {
+                            runLength++
+                        } else {
+                            break
+                        }
+                    }
+                    val endPixelX = x - runLength + 1
+                    val currentX = startX + (endPixelX * project.workspace.xPrecision)
 
-                var runLength = 1
-                while (x + runLength < processed.width) {
-                    val nextIntensity = processed.pixels[y * processed.width + (x + runLength)].toInt() and 0xff
-                    if (nextIntensity == 0) {
-                        break
+                    sb.append("M107\n")
+                    sb.append("G0 X${formatFloat(currentX)} Y${formatFloat(currentY)}\n")
+                    x -= runLength
+                } else {
+                    val normalizedPower = pixelIntensity / 255f
+                    val laserPower = (minPower + powerRange * normalizedPower * project.renderSettings.power).roundToInt().coerceIn(minPower, maxPower)
+
+                    var runLength = 1
+                    while (x - runLength >= 0) {
+                        val nextIntensity = processed.pixels[y * processed.width + (x - runLength)].toInt() and 0xff
+                        if (nextIntensity == 0) {
+                            break
+                        }
+                        val nextNormalized = nextIntensity / 255f
+                        val nextPower = (minPower + powerRange * nextNormalized * project.renderSettings.power).roundToInt().coerceIn(minPower, maxPower)
+                        if (nextPower == laserPower) {
+                            runLength++
+                        } else {
+                            break
+                        }
                     }
-                    val nextNormalized = nextIntensity / 255f
-                    val nextPower = (minPower + powerRange * nextNormalized * project.renderSettings.power).roundToInt().coerceIn(minPower, maxPower)
-                    if (nextPower == laserPower) {
-                        runLength++
-                    } else {
-                        break
-                    }
+
+                    val endPixelX = x - runLength + 1
+                    val currentX = startX + (endPixelX * project.workspace.xPrecision)
+
+                    sb.append("M106 S$laserPower\n")
+                    sb.append("G1 X${formatFloat(currentX)} Y${formatFloat(currentY)}\n")
+                    x -= runLength
                 }
-
-                val endPixelX = x + runLength - 1
-                val currentX = startX + (endPixelX * project.workspace.xPrecision)
-
-                sb.append("M106 S$laserPower\n")
-                sb.append("G1 X${formatFloat(currentX)} Y${formatFloat(currentY)}\n")
-                x += runLength
             }
         }
         sb.append("M107\n")
@@ -137,4 +191,19 @@ fun generateGCode(project: LaserProject): String {
 
 private fun formatFloat(value: Float): String {
     return ((value * 1000f).roundToInt() / 1000f).toString()
+}
+
+fun applyGrayscaleContrast(intensity: Int, threshold: Float, invert: Boolean): Int {
+    val clampedThreshold = threshold.coerceIn(0.01f, 0.99f)
+    val lin = intensity.coerceIn(0, 255) / 255f
+    val lOut = if (lin <= clampedThreshold) {
+        0.5f * (lin / clampedThreshold)
+    } else {
+        0.5f + 0.5f * ((lin - clampedThreshold) / (1.0f - clampedThreshold))
+    }
+    var gray = (lOut * 255f).roundToInt().coerceIn(0, 255)
+    if (invert) {
+        gray = 255 - gray
+    }
+    return gray
 }

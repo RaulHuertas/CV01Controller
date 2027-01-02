@@ -59,7 +59,7 @@ fun LaserCanvas(
     setTargetImage: (OriginalImageInfo) -> Unit,
     relocateTargetImage: (Float, Float) -> Unit,
     redimensionTargetImage: (Float, Float) -> Unit,
-    updateRenderSettings: (Float, Float, ExportType, Float) -> Unit,
+    updateRenderSettings: (Float, Float, ExportType, Float, Boolean) -> Unit,
     imagePicker: ImagePicker,
     projectExporter: ProjectExporter,
     modifier: Modifier = Modifier,
@@ -71,8 +71,8 @@ fun LaserCanvas(
         RenderSettingsDialog(
             renderSettings = project.renderSettings,
             onDismiss = { showRenderSettingsDialog = false },
-            onConfirm = { speed, power, type ->
-                updateRenderSettings(speed, power, type, project.renderSettings.threshold)
+            onConfirm = { speed, power, type, invert ->
+                updateRenderSettings(speed, power, type, project.renderSettings.threshold, invert)
                 showRenderSettingsDialog = false
             }
         )
@@ -167,7 +167,8 @@ fun LaserCanvas(
                                 project.renderSettings.speed,
                                 project.renderSettings.power,
                                 project.renderSettings.type,
-                                newValue / 100f
+                                newValue / 100f,
+                                project.renderSettings.invert
                             )
                         },
                         valueRange = 0f..100f,
@@ -190,6 +191,25 @@ fun LaserCanvas(
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text("Preview")
+                    }
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
+                    ) {
+                        Checkbox(
+                            checked = project.renderSettings.invert,
+                            onCheckedChange = { isInv ->
+                                updateRenderSettings(
+                                    project.renderSettings.speed,
+                                    project.renderSettings.power,
+                                    project.renderSettings.type,
+                                    project.renderSettings.threshold,
+                                    isInv
+                                )
+                            }
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("Invert")
                     }
                     Button(
                         onClick = {
@@ -441,7 +461,7 @@ private fun NumberInputDialog(
 private fun RenderSettingsDialog(
     renderSettings: RenderSettings,
     onDismiss: () -> Unit,
-    onConfirm: (Float, Float, ExportType) -> Unit
+    onConfirm: (Float, Float, ExportType, Boolean) -> Unit
 ) {
     var speedText by remember(renderSettings.speed) {
         mutableStateOf(TextFieldValue(renderSettings.speed.toString(), selection = TextRange(renderSettings.speed.toString().length)))
@@ -450,6 +470,7 @@ private fun RenderSettingsDialog(
         mutableStateOf(TextFieldValue(renderSettings.power.toString(), selection = TextRange(renderSettings.power.toString().length)))
     }
     var exportType by remember(renderSettings.type) { mutableStateOf(renderSettings.type) }
+    var invertState by remember(renderSettings.invert) { mutableStateOf(renderSettings.invert) }
     val focusRequester = remember { FocusRequester() }
 
     AlertDialog(
@@ -494,6 +515,17 @@ private fun RenderSettingsDialog(
                         Text("Threshold")
                     }
                 }
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(vertical = 2.dp)
+                ) {
+                    Checkbox(
+                        checked = invertState,
+                        onCheckedChange = { invertState = it }
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text("Invert")
+                }
             }
         },
         confirmButton = {
@@ -501,7 +533,7 @@ private fun RenderSettingsDialog(
                 onClick = {
                     val s = speedText.text.toFloatOrNull() ?: renderSettings.speed
                     val p = powerText.text.toFloatOrNull() ?: renderSettings.power
-                    onConfirm(s, p, exportType)
+                    onConfirm(s, p, exportType, invertState)
                 }
             ) {
                 Text("Accept")
