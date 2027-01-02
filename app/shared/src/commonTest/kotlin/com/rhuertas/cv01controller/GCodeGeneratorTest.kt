@@ -111,4 +111,14 @@ class GCodeGeneratorTest {
         assertNotNull(gcode)
         assert(gcode.contains("G0 Y"))
     }
+
+    @Test
+    fun testGrayscaleContrastAlgorithm() {
+        val lowThresholdResult = applyGrayscaleContrast(128, 0.2f, false)
+        val highThresholdResult = applyGrayscaleContrast(128, 0.8f, false)
+        val neutralResult = applyGrayscaleContrast(128, 0.5f, false)
+        assertEquals(128, neutralResult)
+        assert(lowThresholdResult > 128)
+        assert(highThresholdResult < 128)
+    }
 }

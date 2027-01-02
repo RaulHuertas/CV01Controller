@@ -192,3 +192,18 @@ fun generateGCode(project: LaserProject): String {
 private fun formatFloat(value: Float): String {
     return ((value * 1000f).roundToInt() / 1000f).toString()
 }
+
+fun applyGrayscaleContrast(intensity: Int, threshold: Float, invert: Boolean): Int {
+    val clampedThreshold = threshold.coerceIn(0.01f, 0.99f)
+    val lin = intensity.coerceIn(0, 255) / 255f
+    val lOut = if (lin <= clampedThreshold) {
+        0.5f * (lin / clampedThreshold)
+    } else {
+        0.5f + 0.5f * ((lin - clampedThreshold) / (1.0f - clampedThreshold))
+    }
+    var gray = (lOut * 255f).roundToInt().coerceIn(0, 255)
+    if (invert) {
+        gray = 255 - gray
+    }
+    return gray
+}

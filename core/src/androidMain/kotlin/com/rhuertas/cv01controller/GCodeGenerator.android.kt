@@ -79,8 +79,8 @@ actual fun processImageForExport(
                 val above = intensity > thresholdInt
                 val burn = if (renderSettings.invert) !above else above
                 intensity = if (burn) 255 else 0
-            } else if (renderSettings.invert) {
-                intensity = 255 - intensity
+            } else {
+                intensity = applyGrayscaleContrast(intensity, renderSettings.threshold, renderSettings.invert)
             }
 
             pixels[idx] = intensity.toByte()

@@ -34,7 +34,7 @@ actual fun LocalImage(
             }
         }
 
-        value = if (decoded != null && isBlackAndWhite && renderSettings.type == ExportType.THRESHOLD) {
+        value = if (decoded != null && isBlackAndWhite) {
             val mutable = decoded.copy(Bitmap.Config.ARGB_8888, true)
             val width = mutable.width
             val height = mutable.height
@@ -48,9 +48,16 @@ actual fun LocalImage(
                 val green = (pixel shr 8) and 0xff
                 val blue = pixel and 0xff
                 val luminance = (0.299 * red + 0.587 * green + 0.114 * blue).toInt()
-                val above = luminance > thresholdInt
-                val showBlack = if (renderSettings.invert) !above else above
-                val color = if (showBlack) 0xFF000000.toInt() else 0xFFFFFFFF.toInt()
+
+                val finalGray = if (renderSettings.type == ExportType.THRESHOLD) {
+                    val above = luminance > thresholdInt
+                    val showBlack = if (renderSettings.invert) !above else above
+                    if (showBlack) 0 else 255
+                } else {
+                    applyGrayscaleContrast(luminance, renderSettings.threshold, renderSettings.invert)
+                }
+
+                val color = (finalGray shl 16) or (finalGray shl 8) or finalGray
                 pixels[i] = (alpha shl 24) or (color and 0x00FFFFFF)
             }
             mutable.setPixels(pixels, 0, width, 0, 0, width, height)
@@ -61,35 +68,11 @@ actual fun LocalImage(
     }
 
     image.value?.let { bitmap ->
-        val colorFilter = if (isBlackAndWhite && renderSettings.type == ExportType.GRAYSCALE) {
-            if (renderSettings.invert) {
-                ColorFilter.colorMatrix(ColorMatrix(
-                    floatArrayOf(
-                        -0.299f, -0.587f, -0.114f, 0f, 255f,
-                        -0.299f, -0.587f, -0.114f, 0f, 255f,
-                        -0.299f, -0.587f, -0.114f, 0f, 255f,
-                        0f, 0f, 0f, 1f, 0f
-                    )
-                ))
-            } else {
-                ColorFilter.colorMatrix(ColorMatrix(
-                    floatArrayOf(
-                        0.299f, 0.587f, 0.114f, 0f, 0f,
-                        0.299f, 0.587f, 0.114f, 0f, 0f,
-                        0.299f, 0.587f, 0.114f, 0f, 0f,
-                        0f, 0f, 0f, 1f, 0f
-                    )
-                ))
-            }
-        } else {
-            null
-        }
         Image(
             bitmap = bitmap,
             contentDescription = contentDescription,
             contentScale = ContentScale.FillBounds,
             modifier = modifier,
-            colorFilter = colorFilter,
         )
     }
 }
