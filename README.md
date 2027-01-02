@@ -40,6 +40,5 @@ Use the run button in your IDE's editor gutter, or run tests using Gradle tasks:
 - iOS tests: `./gradlew :app:shared:iosSimulatorArm64Test`
 
 #TODO
-- Preview image, using native code
-- Invert y image coordinates
-- Alternate between horizontal and vertical lines when engraving
+- Fix y image coordinates(DONE)
+- Alternate between horizontal and vertical lines when engraving(DONE)

@@ -96,4 +96,19 @@ class GCodeGeneratorTest {
         assertNotNull(gcode)
         assert(gcode.contains("M106"))
     }
+
+    @Test
+    fun testGCodeGenerationBidirectional() {
+        val project = LaserProject(
+            target = TargetImage(
+                originalImage = OriginalImageInfo(100f, 100f, 100f, 100f, "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAEUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="),
+                workspaceArea = WorkspaceArea(10f, 10f, 0f, 0f)
+            ),
+            workspace = LaserWorkspaceSpecs(100f, 100f, "CV01", 1.0f, 1.0f),
+            renderSettings = RenderSettings(speed = 0.5f, power = 0.5f, type = ExportType.GRAYSCALE, threshold = 0.5f)
+        )
+        val gcode = generateGCode(project)
+        assertNotNull(gcode)
+        assert(gcode.contains("G0 Y"))
+    }
 }
